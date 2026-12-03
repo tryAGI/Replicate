@@ -218,11 +218,13 @@ namespace Replicate
                             if (request.Metadata != default)
                             {
 
+                                var __contentMetadata = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize((request.Metadata!), (request.Metadata!).GetType(), JsonSerializerContext));
+                                __contentMetadata.Headers.ContentType = new global::System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
                                 __httpRequestContent.Add(
-                                    content: new global::System.Net.Http.StringContent(request.Metadata.ToString() ?? string.Empty),
+                                    content: __contentMetadata,
                                     name: "\"metadata\"");
-
                             }
+
                             if (request.Type != default)
                             {
 
@@ -786,11 +788,13 @@ namespace Replicate
                             if (request.Metadata != default)
                             {
 
+                                var __contentMetadata = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize((request.Metadata!), (request.Metadata!).GetType(), JsonSerializerContext));
+                                __contentMetadata.Headers.ContentType = new global::System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
                                 __httpRequestContent.Add(
-                                    content: new global::System.Net.Http.StringContent(request.Metadata.ToString() ?? string.Empty),
+                                    content: __contentMetadata,
                                     name: "\"metadata\"");
-
                             }
+
                             if (request.Type != default)
                             {
 
@@ -1285,11 +1289,13 @@ namespace Replicate
                             if (request.Metadata != default)
                             {
 
+                                var __contentMetadata = new global::System.Net.Http.StringContent(global::System.Text.Json.JsonSerializer.Serialize((request.Metadata!), (request.Metadata!).GetType(), JsonSerializerContext));
+                                __contentMetadata.Headers.ContentType = new global::System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
                                 __httpRequestContent.Add(
-                                    content: new global::System.Net.Http.StringContent(request.Metadata.ToString() ?? string.Empty),
+                                    content: __contentMetadata,
                                     name: "\"metadata\"");
-
                             }
+
                             if (request.Type != default)
                             {
 
