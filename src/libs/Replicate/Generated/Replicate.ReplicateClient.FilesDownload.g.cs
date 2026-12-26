@@ -852,6 +852,76 @@ namespace Replicate
         /// <param name="owner"></param>
         /// <param name="expiry"></param>
         /// <param name="signature"></param>
+        /// <param name="destination">The buffer writer the response body is written to without materializing a byte array.</param>
+        /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
+        /// <param name="cancellationToken">The token to cancel the operation with</param>
+        /// <returns>The number of bytes written to <paramref name="destination"/>.</returns>
+        /// <exception cref="global::Replicate.ApiException"></exception>
+        public async global::System.Threading.Tasks.Task<long> FilesDownloadWriteToAsync(
+            string fileId,
+            string owner,
+            long expiry,
+            string signature,
+            global::System.Buffers.IBufferWriter<byte> destination,
+            global::Replicate.AutoSDKRequestOptions? requestOptions = default,
+            global::System.Threading.CancellationToken cancellationToken = default)
+        {
+            destination = destination ?? throw new global::System.ArgumentNullException(nameof(destination));
+
+            using var __stream = await FilesDownloadAsStreamAsync(
+                fileId: fileId,
+                owner: owner,
+                expiry: expiry,
+                signature: signature,
+                requestOptions: requestOptions,
+                cancellationToken: cancellationToken
+            ).ConfigureAwait(false);
+
+            long __written = 0;
+            while (true)
+            {
+                var __memory = destination.GetMemory(8192);
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_0_OR_GREATER
+                var __read = await __stream.ReadAsync(__memory, cancellationToken).ConfigureAwait(false);
+#else
+                var __rented = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__memory.Length);
+                int __read;
+                try
+                {
+                    __read = await __stream.ReadAsync(__rented, 0, __memory.Length, cancellationToken).ConfigureAwait(false);
+                    if (__read > 0)
+                    {
+                        new global::System.ReadOnlySpan<byte>(__rented, 0, __read).CopyTo(__memory.Span);
+                    }
+                }
+                finally
+                {
+                    global::System.Buffers.ArrayPool<byte>.Shared.Return(__rented);
+                }
+#endif
+                if (__read == 0)
+                {
+                    break;
+                }
+
+                destination.Advance(__read);
+                __written += __read;
+            }
+
+            return __written;
+        }
+        /// <summary>
+        /// Download a file<br/>
+        /// Download a file by providing the file owner, access expiry, and a valid signature.<br/>
+        /// Example cURL request:<br/>
+        /// ```console<br/>
+        /// curl -X GET "https://api.replicate.com/v1/files/cneqzikepnug6xezperrr4z55o/download?expiry=1708515345&amp;owner=mattt&amp;signature=zuoghqlrcnw8YHywkpaXQlHsVhWen%2FDZ4aal76dLiOo%3D"<br/>
+        /// ```
+        /// </summary>
+        /// <param name="fileId"></param>
+        /// <param name="owner"></param>
+        /// <param name="expiry"></param>
+        /// <param name="signature"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
         /// <exception cref="global::Replicate.ApiException"></exception>
